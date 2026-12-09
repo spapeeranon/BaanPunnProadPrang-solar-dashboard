@@ -1,0 +1,8 @@
+.env
+.env.*
+update.log
+deye_dashboard.html
+deye_history.csv
+dist/
+__pycache__/
+*.pyc

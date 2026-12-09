@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Deye Solar" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23f59e0b'/%3E%3Cg stroke='%23f59e0b' stroke-width='4' stroke-linecap='round'%3E%3Cline x1='32' y1='6' x2='32' y2='13'/%3E%3Cline x1='32' y1='51' x2='32' y2='58'/%3E%3Cline x1='6' y1='32' x2='13' y2='32'/%3E%3Cline x1='51' y1='32' x2='58' y2='32'/%3E%3Cline x1='13.6' y1='13.6' x2='18.5' y2='18.5'/%3E%3Cline x1='45.5' y1='45.5' x2='50.4' y2='50.4'/%3E%3Cline x1='50.4' y1='13.6' x2='45.5' y2='18.5'/%3E%3Cline x1='18.5' y1='45.5' x2='13.6' y2='50.4'/%3E%3C/g%3E%3C/svg%3E" />
+  <title>Deye Solar Analytics — BannPunnProadPrang</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --content: #0f172a; --border: #334155; --card-border: #283548;
+      --fg: #f1f5f9; --muted: #94a3b8; --primary: #3b82f6; --primary-fg: #ffffff;
+      --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
+      --c1: #f59e0b; --c2: #38bdf8; --c3: #22c55e; --c4: #a78bfa;
+    }
+    html[data-theme="light"] {
+      --bg: #f1f5f9; --card: #ffffff; --content: #f8fafc; --border: #cbd5e1; --card-border: #e2e8f0;
+      --fg: #0f172a; --muted: #64748b; --primary: #2563eb; --primary-fg: #ffffff;
+      --success: #16a34a; --warning: #d97706; --error: #dc2626;
+      --c1: #d97706; --c2: #0284c7; --c3: #16a34a; --c4: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Roboto, sans-serif;
+      font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 16px 36px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .num { font-variant-numeric: tabular-nums; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--content); border: 1px solid var(--border); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .live-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: var(--content); border: 1px solid var(--card-border); border-radius: 10px; padding: 8px 14px; font-size: 12px; }
+    .live-sep { width: 1px; height: 26px; background: var(--border); }
+    .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--content); color: var(--fg); font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .btn:hover { border-color: var(--primary); }
+    .btn[data-active="true"], .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+    @media (max-width: 960px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-3, .grid-2, .grid-2-1 { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .grid-4 { grid-template-columns: 1fr; } }
+    .kpi-val { font-size: 24px; font-weight: 700; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .hidden { display: none !important; }
+    .chart-box { position: relative; width: 100%; overflow-x: auto; }
+    .tip { position: absolute; z-index: 20; pointer-events: none; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,.35); padding: 10px 12px; font-size: 12px; min-width: 200px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 8px; text-align: right; border-bottom: 1px solid var(--card-border); }
+    th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child { text-align: left; }
+    tbody tr:hover { background: var(--content); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--content); font-size: 12px; cursor: pointer; }
+    .pill[data-on="false"] { opacity: 0.4; text-decoration: line-through; }
+    .stat-box { padding: 10px 12px; border-radius: 10px; background: var(--content); border: 1px solid var(--card-border); font-size: 12px; }
+    input[type="text"] { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--content); color: var(--fg); font-size: 12px; width: 220px; }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0; font-size: 15px; }
+    .sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="card" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="row">
+        <div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <h1 id="station-title">BannPunnProadPrang — Solar Analytics</h1>
+            <span class="badge" id="status-badge"><span class="dot" style="background:var(--success)"></span>NORMAL</span>
+          </div>
+          <p class="sub" id="station-meta">Station 62132570 · 10.0 kWp · อัปเดตล่าสุด: —</p>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <div class="live-strip">
+            <div><div class="muted">PV สด</div><div class="num" style="font-weight:700;color:var(--c1)" id="live-pv">—</div></div>
+            <div class="live-sep"></div>
+            <div><div class="muted">โหลดบ้าน</div><div class="num" style="font-weight:700;color:var(--c2)" id="live-load">—</div></div>
+            <div class="live-sep"></div>
+            <div><div class="muted">แบตเตอรี่</div><div class="num" style="font-weight:700;color:var(--success)" id="live-soc">—</div></div>
+            <div class="live-sep"></div>
+            <div><div class="muted">Grid สด</div><div class="num" style="font-weight:700" id="live-grid">—</div></div>
+          </div>
+          <button class="btn" id="theme-toggle" title="สลับโหมดสีสว่าง/มืด">🌓 ธีม</button>
+        </div>
+      </div>
+
+      <div class="row" style="padding-top:12px;border-top:1px solid var(--card-border);">
+        <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;" id="range-bar"></div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+          <span class="muted">อัตราค่าไฟเฉลี่ย:</span>
+          <input id="tariff-slider" type="range" min="3.2" max="6.6" step="0.1" value="5.2" style="width:110px;accent-color:var(--primary);" />
+          <span id="tariff-readout" class="mono num" style="font-weight:700;min-width:74px;text-align:right;">5.20 ฿/หน่วย</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="grid-4">
+      <div class="card">
+        <div class="row"><span class="muted" style="font-size:12px">ผลิตไฟโซลาร์รวม (PV)</span><span class="dot" style="background:var(--c1)"></span></div>
+        <div id="kpi-gen" class="kpi-val num">—</div>
+        <div id="kpi-gen-sub" class="kpi-sub num">—</div>
+      </div>
+      <div class="card">
+        <div class="row"><span class="muted" style="font-size:12px">ใช้ไฟในบ้านรวม (Load)</span><span class="dot" style="background:var(--c2)"></span></div>
+        <div id="kpi-cons" class="kpi-val num">—</div>
+        <div id="kpi-cons-sub" class="kpi-sub num">—</div>
+      </div>
+      <div class="card">
+        <div class="row"><span class="muted" style="font-size:12px">พึ่งพาโซลาร์ + แบตเตอรี่</span><span class="dot" style="background:var(--success)"></span></div>
+        <div id="kpi-ss" class="kpi-val num" style="color:var(--success)">—</div>
+        <div id="kpi-ss-sub" class="kpi-sub num">—</div>
+      </div>
+      <div class="card">
+        <div class="row"><span class="muted" style="font-size:12px">ประหยัดค่าไฟโดยประมาณ</span><span class="dot" style="background:var(--c3)"></span></div>
+        <div id="kpi-save" class="kpi-val num">—</div>
+        <div id="kpi-save-sub" class="kpi-sub num">—</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs" id="tab-bar">
+      <button class="btn" data-tab="monthly" data-active="true">1. แนวโน้มรายเดือน</button>
+      <button class="btn" data-tab="daily">2. กราฟรายวัน & พฤติกรรม</button>
+      <button class="btn" data-tab="battery">3. แบตเตอรี่ & การตั้งค่า TOU</button>
+      <button class="btn" data-tab="table">4. ตารางข้อมูลรายวัน (CSV)</button>
+    </nav>
+
+    <!-- TAB 1: MONTHLY -->
+    <section id="panel-monthly" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="grid-2-1">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row">
+            <div>
+              <h2>เปรียบเทียบพลังงานเฉลี่ยต่อวัน (รายเดือน)</h2>
+              <p class="sub">เฉลี่ย kWh/วัน ของวันเต็ม (ไม่รวมวันปัจจุบันที่ยังไม่จบวัน)</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;">
+              <span><span class="dot" style="background:var(--c1)"></span> PV</span>
+              <span><span class="dot" style="background:var(--c2)"></span> Load</span>
+              <span><span class="dot" style="background:var(--error)"></span> Grid</span>
+              <span style="color:var(--success);font-weight:600;">— % พึ่งพาตนเอง</span>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="monthly-canvas" height="290"></canvas>
+            <div id="monthly-tip" class="tip hidden"></div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+          <div>
+            <h2>สัดส่วนแหล่งจ่ายไฟให้บ้าน</h2>
+            <p class="sub" id="mix-subtitle">—</p>
+          </div>
+          <div style="display:flex;justify-content:center;"><canvas id="donut-canvas" width="210" height="210"></canvas></div>
+          <div id="mix-legend" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="row">
+          <h2>ตารางสรุปผลรายเดือน</h2>
+          <span class="sub">มิเตอร์ TOU กฟน.: On-Peak (จ.–ศ. 09–22 น.) ~6.60 ฿ · Off-Peak ~3.21 ฿ (ปรับสไลเดอร์ด้านบนเพื่อจำลองค่าเฉลี่ยถ่วงน้ำหนักได้)</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>เดือน</th><th>วัน</th><th>PV รวม</th><th>PV/วัน</th><th>Load รวม</th><th>Load/วัน</th><th>Grid รวม</th><th>คายแบต/วัน</th><th>FPH</th><th>พึ่งพาตนเอง</th><th>ประหยัด (฿)</th>
+              </tr>
+            </thead>
+            <tbody id="monthly-tbody" class="num"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAILY -->
+    <section id="panel-daily" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="row">
+          <div>
+            <h2>กราฟพลังงานรายวัน (ชี้เมาส์เพื่อดูรายละเอียดแต่ละวัน)</h2>
+            <p class="sub" id="daily-subtitle">—</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;" id="series-toggles">
+            <button class="pill" data-series="cons" data-on="true"><span class="dot" style="background:var(--c2)"></span>ใช้ไฟ (Load)</button>
+            <button class="pill" data-series="gen" data-on="true"><span class="dot" style="background:var(--c1)"></span>ผลิตไฟ (PV)</button>
+            <button class="pill" data-series="grid" data-on="true"><span class="dot" style="background:var(--error)"></span>ซื้อการไฟฟ้า</button>
+            <button class="pill" data-series="dis" data-on="false"><span class="dot" style="background:var(--c4)"></span>คายแบตเตอรี่</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="daily-canvas" height="320"></canvas>
+          <div id="daily-tip" class="tip hidden"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <h2>พฤติกรรมการใช้ไฟตามวันในสัปดาห์ (จ.–อา.)</h2>
+            <p class="sub">เฉลี่ย kWh/วัน ของช่วงที่เลือก</p>
+          </div>
+          <div class="chart-box"><canvas id="dow-canvas" height="230"></canvas></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <h2>5 วันที่ใช้ไฟสูงสุด vs 5 วันที่ซื้อไฟการไฟฟ้าสูงสุด</h2>
+            <p class="sub">ข้อมูลจากช่วงเวลาที่เลือก</p>
+          </div>
+          <div class="grid-2" id="extremes-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BATTERY & TOU -->
+    <section id="panel-battery" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="row">
+          <div>
+            <h2>การทำงานของแบตเตอรี่รายวัน (Charge vs Discharge)</h2>
+            <p class="sub" id="batt-subtitle">เส้นประ = 1 รอบใช้งาน (~13 kWh)</p>
+          </div>
+          <div style="display:flex;gap:12px;font-size:12px;">
+            <span><span class="dot" style="background:var(--success)"></span> ชาร์จเข้า</span>
+            <span><span class="dot" style="background:var(--c4)"></span> คายประจุ</span>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="batt-canvas" height="280"></canvas>
+          <div id="batt-tip" class="tip hidden"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <h2>การตั้งค่าระบบและแบตเตอรี่ล่าสุดจากอินเวอร์เตอร์</h2>
+          <div class="grid-2" id="sys-config-grid"></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="row">
+            <h2>ตาราง Time of Use (TOU) ล่าสุด</h2>
+            <span class="badge" id="tou-state-badge">—</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>ช่อง</th><th>ช่วงเวลา</th><th>Power (W)</th><th>Target SOC</th><th>Grid Charge</th></tr></thead>
+              <tbody id="tou-tbody" class="num"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TABLE -->
+    <section id="panel-table" class="hidden">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input id="table-search" type="text" placeholder="ค้นหาวันที่ เช่น 2026-12..." />
+            <span id="table-count" class="sub"></span>
+          </div>
+          <button id="export-csv" class="btn btn-primary">ดาวน์โหลด CSV</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="cursor:pointer" data-sort="date">วันที่ ↕</th>
+                <th style="text-align:center">วัน</th>
+                <th style="cursor:pointer" data-sort="gen">PV ผลิต ↕</th>
+                <th style="cursor:pointer" data-sort="cons">ใช้ไฟรวม ↕</th>
+                <th style="cursor:pointer" data-sort="grid">ซื้อ Grid ↕</th>
+                <th style="cursor:pointer" data-sort="chg">ชาร์จแบต ↕</th>
+                <th style="cursor:pointer" data-sort="dis">คายแบต ↕</th>
+                <th style="cursor:pointer" data-sort="fph">FPH ↕</th>
+                <th style="cursor:pointer" data-sort="selfSuff">พึ่งพาตนเอง ↕</th>
+                <th>ประหยัด (฿)</th>
+              </tr>
+            </thead>
+            <tbody id="daily-tbody" class="num"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+const PAYLOAD = /*__DEYE_PAYLOAD__*/;
+const RAW_DAYS = PAYLOAD.days || [];
+const DOW_TH = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const MONTHS_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+function monthLabel(ym) {
+  const [y, m] = ym.split('-');
+  return `${MONTHS_TH[parseInt(m, 10) - 1]} ${y}`;
+}
+
+const state = {
+  range: 'all',
+  tariff: 5.2,
+  tab: 'monthly',
+  series: { cons: true, gen: true, grid: true, dis: false },
+  sortKey: 'date',
+  sortDir: -1,
+  search: ''
+};
+
+// Auto detect OS theme
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+  document.documentElement.setAttribute('data-theme', 'light');
+}
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'light' ? 'dark' : 'light');
+  renderAll();
+});
+
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888'; }
+function sum(a, k) { return a.reduce((s, r) => s + (Number(r[k]) || 0), 0); }
+function fmt(n, d = 1) { return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function fmtInt(n) { return Math.round(Number(n || 0)).toLocaleString('th-TH'); }
+
+function initStaticHeader() {
+  const m = PAYLOAD.meta || {};
+  const l = PAYLOAD.latest || {};
+  document.getElementById('station-title').textContent = `${m.stationName || 'Deye Station'} — Solar Analytics`;
+  document.getElementById('station-meta').textContent =
+    `Station ID: ${m.stationId || '—'} · ${m.installedCapacity || 10} kWp · Inverter ${m.inverterSn || '—'} · อัปเดตล่าสุด: ${m.updatedAt || '—'}`;
+  document.getElementById('live-pv').textContent = `${fmt((l.generationPower || 0) / 1000, 2)} kW`;
+  document.getElementById('live-load').textContent = `${fmt((l.consumptionPower || 0) / 1000, 2)} kW`;
+  document.getElementById('live-soc').textContent = `${fmt(l.batterySOC || 0, 0)}%`;
+  const gw = l.wirePower != null ? l.wirePower : (l.gridPower || 0);
+  document.getElementById('live-grid').textContent = `${fmtInt(gw)} W`;
+
+  // Dynamic month buttons
+  const months = [...new Set(RAW_DAYS.map(d => d.month))].sort();
+  const bar = document.getElementById('range-bar');
+  const btns = [
+    { key: 'all', label: `ทั้งหมด (${RAW_DAYS.length} วัน)` },
+    { key: '90d', label: '90 วันล่าสุด' },
+    { key: '30d', label: '30 วันล่าสุด' },
+    ...months.map(ym => ({ key: ym, label: monthLabel(ym) }))
+  ];
+  bar.innerHTML = btns.map(b =>
+    `<button class="btn range-btn" data-range="${b.key}" data-active="${b.key === state.range}">${b.label}</button>`
+  ).join('');
+  bar.querySelectorAll('.range-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.range = btn.dataset.range;
+      bar.querySelectorAll('.range-btn').forEach(x => x.dataset.active = String(x === btn));
+      renderAll();
+    });
+  });
+
+  // Config cards
+  const sys = PAYLOAD.configSystem || {};
+  const bat = PAYLOAD.configBattery || {};
+  const tou = PAYLOAD.configTou || {};
+  const capKwh = ((bat.battCapacity || 300) * 51.2 / 1000).toFixed(1);
+  document.getElementById('batt-subtitle').textContent =
+    `ความจุ ${bat.battCapacity || 300}Ah (~${capKwh} kWh @ 51.2V · Low ${bat.battLowCapacity ?? '—'}% · Shutdown ${bat.battShutDownCapacity ?? '—'}%)`;
+
+  const cfgItems = [
+    ['Work Mode', sys.systemWorkMode || '—'],
+    ['Energy Pattern', sys.energyPattern || '—'],
+    ['Max Solar / Sell', `${fmtInt(sys.maxSolarPower || 0)} W / ${fmtInt(sys.maxSellPower || 0)} W`],
+    ['Zero Export Power', `${fmtInt(sys.zeroExportPower || 0)} W`],
+    ['Battery Capacity', `${bat.battCapacity || '—'} Ah (~${capKwh} kWh)`],
+    ['Max Charge / Discharge', `${bat.maxChargeCurrent || '—'} A / ${bat.maxDischargeCurrent || '—'} A`],
+    ['Battery Low SOC', `${bat.battLowCapacity ?? '—'}%`],
+    ['Battery Shutdown SOC', `${bat.battShutDownCapacity ?? '—'}%`]
+  ];
+  document.getElementById('sys-config-grid').innerHTML = cfgItems.map(([k, v]) =>
+    `<div class="stat-box"><div class="muted">${k}</div><div class="mono" style="font-weight:700;margin-top:2px;">${v}</div></div>`
+  ).join('');
+
+  const badge = document.getElementById('tou-state-badge');
+  badge.textContent = `TOU: ${(tou.touAction || '—').toUpperCase()}`;
+  const items = tou.timeUseSettingItems || [];
+  const fmtTime = t => (t && t.length === 4) ? `${t.slice(0,2)}:${t.slice(2)}` : (t || '—');
+  document.getElementById('tou-tbody').innerHTML = items.map((it, i) => {
+    const next = items[(i + 1) % items.length];
+    return `<tr>
+      <td>Time ${i + 1}</td>
+      <td class="mono">${fmtTime(it.time)} – ${fmtTime(next ? next.time : '')}</td>
+      <td>${fmtInt(it.power)}</td>
+      <td style="font-weight:700">${it.soc}%</td>
+      <td>${it.enableGridCharge ? 'ON' : 'OFF'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function getFilteredDays() {
+  const full = RAW_DAYS.filter(d => !d.partial);
+  if (state.range === 'all') return RAW_DAYS;
+  if (state.range === '90d') return full.slice(-90);
+  if (state.range === '30d') return full.slice(-30);
+  return RAW_DAYS.filter(d => d.month === state.range);
+}
+
+function getMonthlyStats() {
+  const months = [...new Set(RAW_DAYS.map(d => d.month))].sort();
+  return months.map(m => {
+    const rows = RAW_DAYS.filter(d => d.month === m);
+    const full = rows.filter(d => !d.partial);
+    const nf = full.length || 1;
+    const gen = sum(rows, 'gen'), cons = sum(rows, 'cons'), grid = sum(rows, 'grid'), sup = sum(rows, 'solarSup');
+    return {
+      month: m, label: monthLabel(m) + (rows.some(r => r.partial) ? '*' : ''),
+      days: rows.length, gen, cons, grid, sup,
+      avgGen: sum(full, 'gen') / nf, avgCons: sum(full, 'cons') / nf,
+      avgGrid: sum(full, 'grid') / nf, avgDis: sum(full, 'dis') / nf,
+      avgFph: sum(full, 'fph') / nf, ss: cons > 0 ? (sup / cons) * 100 : 0
+    };
+  });
+}
+
+function setupCanvas(canvas, cssH) {
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.max(300, canvas.parentElement.clientWidth);
+  canvas.width = Math.round(W * dpr); canvas.height = Math.round(cssH * dpr);
+  canvas.style.width = W + 'px'; canvas.style.height = cssH + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W, H: cssH };
+}
+
+function renderKPIs() {
+  const rows = getFilteredDays();
+  const full = rows.filter(d => !d.partial);
+  const nf = full.length || 1;
+  const tGen = sum(rows, 'gen'), tCons = sum(rows, 'cons'), tGrid = sum(rows, 'grid'), tSup = sum(rows, 'solarSup');
+  const ss = tCons > 0 ? (tSup / tCons) * 100 : 0;
+  document.getElementById('kpi-gen').textContent = `${fmt(tGen, 1)} kWh`;
+  document.getElementById('kpi-gen-sub').textContent = `เฉลี่ย ${fmt(sum(full,'gen')/nf, 1)} kWh/วัน · FPH ${fmt(sum(full,'fph')/nf, 2)} ชม.`;
+  document.getElementById('kpi-cons').textContent = `${fmt(tCons, 1)} kWh`;
+  document.getElementById('kpi-cons-sub').textContent = `เฉลี่ย ${fmt(sum(full,'cons')/nf, 1)} kWh/วัน (${rows.length} วัน)`;
+  document.getElementById('kpi-ss').textContent = `${fmt(ss, 1)}%`;
+  document.getElementById('kpi-ss-sub').textContent = `ซื้อ Grid ${fmt(tGrid, 1)} kWh (เฉลี่ย ${fmt(sum(full,'grid')/nf, 1)}/วัน)`;
+  document.getElementById('kpi-save').textContent = `${fmtInt(tSup * state.tariff)} ฿`;
+  document.getElementById('kpi-save-sub').textContent = `เฉลี่ยประหยัด ${fmtInt((tSup * state.tariff)/(rows.length||1))} ฿/วัน`;
+}
+
+let monthlyHitboxes = [];
+function drawMonthlyChart() {
+  const stats = getMonthlyStats();
+  const { ctx, W, H } = setupCanvas(document.getElementById('monthly-canvas'), 290);
+  const pad = { top: 24, right: 48, bottom: 34, left: 42 };
+  const cw = W - pad.left - pad.right, ch = H - pad.top - pad.bottom;
+  const maxY = Math.ceil(Math.max(40, ...stats.map(m => Math.max(m.avgCons, m.avgGen))) / 10) * 10;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = '12px system-ui, sans-serif';
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxY / 4) * i, y = pad.top + ch - (v / maxY) * ch;
+    ctx.strokeStyle = cssVar('--border'); ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+    ctx.fillStyle = cssVar('--muted'); ctx.textAlign = 'right'; ctx.fillText(v.toFixed(0), pad.left - 8, y + 4);
+    ctx.textAlign = 'left'; ctx.fillText((i * 25) + '%', W - pad.right + 8, y + 4);
+  }
+  const gw = cw / (stats.length || 1), bw = Math.min(26, Math.max(10, gw * 0.19));
+  monthlyHitboxes = [];
+  const pts = [];
+  stats.forEach((m, i) => {
+    const cx = pad.left + gw * i + gw / 2;
+    const sx = cx - (bw * 3 + 8) / 2;
+    [{ v: m.avgGen, c: cssVar('--c1') }, { v: m.avgCons, c: cssVar('--c2') }, { v: m.avgGrid, c: cssVar('--error') }].forEach((b, bi) => {
+      const bh = (b.v / maxY) * ch;
+      ctx.fillStyle = b.c;
+      ctx.fillRect(sx + bi * (bw + 4), pad.top + ch - bh, bw, bh);
+    });
+    pts.push({ x: cx, y: pad.top + ch - (m.ss / 100) * ch, ss: m.ss });
+    ctx.fillStyle = cssVar('--fg'); ctx.textAlign = 'center'; ctx.fillText(m.label, cx, H - 10);
+    monthlyHitboxes.push({ x0: pad.left + gw * i, x1: pad.left + gw * (i + 1), stat: m });
+  });
+  ctx.strokeStyle = cssVar('--success'); ctx.lineWidth = 2.5; ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.stroke();
+  pts.forEach(p => {
+    ctx.fillStyle = cssVar('--card'); ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = cssVar('--success'); ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = cssVar('--success'); ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(p.ss.toFixed(1) + '%', p.x, p.y - 9);
+  });
+}
+
+function drawDonut() {
+  const rows = getFilteredDays();
+  const s1 = sum(rows, 'toLoad'), s2 = sum(rows, 'dis'), s3 = sum(rows, 'grid'), tot = s1 + s2 + s3 || 1;
+  const slices = [
+    { label: 'PV จ่ายโหลดตรง', val: s1, color: cssVar('--c1') },
+    { label: 'แบตเตอรี่คายประจุ', val: s2, color: cssVar('--success') },
+    { label: 'ซื้อจากการไฟฟ้า', val: s3, color: cssVar('--error') }
+  ];
+  const c = document.getElementById('donut-canvas'), dpr = window.devicePixelRatio || 1, sz = 210;
+  c.width = sz * dpr; c.height = sz * dpr; c.style.width = sz + 'px'; c.style.height = sz + 'px';
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, sz, sz);
+  let a = -Math.PI / 2;
+  slices.forEach(s => {
+    const sw = (s.val / tot) * Math.PI * 2;
+    ctx.beginPath(); ctx.arc(sz/2, sz/2, 82, a, a + sw); ctx.arc(sz/2, sz/2, 52, a + sw, a, true); ctx.closePath();
+    ctx.fillStyle = s.color; ctx.fill(); a += sw;
+  });
+  ctx.fillStyle = cssVar('--fg'); ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(((s1 + s2) / tot * 100).toFixed(1) + '%', sz/2, sz/2 + 2);
+  ctx.fillStyle = cssVar('--muted'); ctx.font = '12px system-ui, sans-serif'; ctx.fillText('โซลาร์+แบต', sz/2, sz/2 + 20);
+  document.getElementById('mix-subtitle').textContent = `${rows[0]?.date || ''} ถึง ${rows[rows.length-1]?.date || ''} (${rows.length} วัน)`;
+  document.getElementById('mix-legend').innerHTML = slices.map(s =>
+    `<div class="row"><span class="muted"><span class="dot" style="background:${s.color}"></span> ${s.label}</span><span class="mono num">${fmt(s.val,1)} kWh (${(s.val/tot*100).toFixed(1)}%)</span></div>`
+  ).join('');
+}
+
+function renderMonthlyTable() {
+  document.getElementById('monthly-tbody').innerHTML = getMonthlyStats().map(m => `
+    <tr>
+      <td style="font-weight:600">${m.label}</td><td>${m.days}</td>
+      <td style="color:var(--c1);font-weight:600">${fmt(m.gen,1)}</td><td>${fmt(m.avgGen,1)}</td>
+      <td style="color:var(--c2);font-weight:600">${fmt(m.cons,1)}</td><td>${fmt(m.avgCons,1)}</td>
+      <td style="color:var(--error)">${fmt(m.grid,1)}</td><td>${fmt(m.avgDis,1)}</td>
+      <td>${fmt(m.avgFph,2)}</td>
+      <td style="color:var(--success);font-weight:700">${fmt(m.ss,1)}%</td>
+      <td style="font-weight:700">${fmtInt(m.sup * state.tariff)}</td>
+    </tr>
+  `).join('');
+}
+
+let dailyMeta = {};
+function drawDailyChart() {
+  const rows = getFilteredDays();
+  document.getElementById('daily-subtitle').textContent = `${rows[0]?.date || ''} ถึง ${rows[rows.length-1]?.date || ''} (${rows.length} วัน)`;
+  const { ctx, W, H } = setupCanvas(document.getElementById('daily-canvas'), 320);
+  const pad = { top: 20, right: 16, bottom: 34, left: 40 };
+  const cw = W - pad.left - pad.right, ch = H - pad.top - pad.bottom;
+  const maxY = Math.ceil(Math.max(40, ...rows.map(r => Math.max(r.cons, r.gen, r.grid, r.dis))) / 10) * 10;
+  ctx.clearRect(0, 0, W, H); ctx.font = '12px system-ui, sans-serif';
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxY / 4) * i, y = pad.top + ch - (v / maxY) * ch;
+    ctx.strokeStyle = cssVar('--border'); ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+    ctx.fillStyle = cssVar('--muted'); ctx.textAlign = 'right'; ctx.fillText(v.toFixed(0), pad.left - 8, y + 4);
+  }
+  const n = rows.length || 1, stepX = cw / n;
+  dailyMeta = { rows, pad, stepX };
+  if (state.series.grid) {
+    const bw = Math.max(2, stepX * 0.55); ctx.fillStyle = cssVar('--error'); ctx.globalAlpha = 0.35;
+    rows.forEach((r, i) => { const bh = (r.grid / maxY) * ch; ctx.fillRect(pad.left + i * stepX + (stepX - bw) / 2, pad.top + ch - bh, bw, bh); });
+    ctx.globalAlpha = 1;
+  }
+  const line = (k, col, w, dash = []) => {
+    if (!state.series[k]) return;
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath();
+    rows.forEach((r, i) => { const x = pad.left + i * stepX + stepX / 2, y = pad.top + ch - (r[k] / maxY) * ch; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  line('cons', cssVar('--c2'), 2.2); line('gen', cssVar('--c1'), 2.4); line('dis', cssVar('--c4'), 1.8, [4, 3]);
+  const every = Math.max(1, Math.ceil(n / 8)); ctx.fillStyle = cssVar('--muted'); ctx.textAlign = 'center';
+  rows.forEach((r, i) => { if (i % every === 0 || i === n - 1) ctx.fillText(r.date.slice(5), pad.left + i * stepX + stepX / 2, H - 10); });
+}
+
+function drawDowChart() {
+  const rows = getFilteredDays().filter(d => !d.partial);
+  const stats = [1,2,3,4,5,6,0].map(dow => {
+    const sub = rows.filter(r => r.dow === dow), n = sub.length || 1;
+    return { label: DOW_TH[dow], gen: sum(sub,'gen')/n, cons: sum(sub,'cons')/n, grid: sum(sub,'grid')/n };
+  });
+  const { ctx, W, H } = setupCanvas(document.getElementById('dow-canvas'), 230);
+  const pad = { top: 18, right: 12, bottom: 30, left: 36 }, cw = W - pad.left - pad.right, ch = H - pad.top - pad.bottom;
+  const maxY = Math.ceil(Math.max(40, ...stats.map(s => Math.max(s.cons, s.gen))) / 10) * 10;
+  ctx.clearRect(0, 0, W, H); ctx.font = '12px system-ui, sans-serif';
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxY / 4) * i, y = pad.top + ch - (v / maxY) * ch;
+    ctx.strokeStyle = cssVar('--border'); ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+    ctx.fillStyle = cssVar('--muted'); ctx.textAlign = 'right'; ctx.fillText(v.toFixed(0), pad.left - 6, y + 4);
+  }
+  const gw = cw / 7, bw = Math.min(16, Math.max(8, gw * 0.24));
+  stats.forEach((s, i) => {
+    const cx = pad.left + i * gw + gw / 2, sx = cx - (bw * 3 + 4) / 2;
+    [{ v: s.gen, c: cssVar('--c1') }, { v: s.cons, c: cssVar('--c2') }, { v: s.grid, c: cssVar('--error') }].forEach((b, bi) => {
+      const bh = (b.v / maxY) * ch; ctx.fillStyle = b.c; ctx.fillRect(sx + bi * (bw + 2), pad.top + ch - bh, bw, bh);
+    });
+    ctx.fillStyle = cssVar('--fg'); ctx.textAlign = 'center'; ctx.fillText(s.label, cx, H - 10);
+  });
+}
+
+function renderExtremes() {
+  const rows = getFilteredDays().filter(d => !d.partial);
+  const mk = (t, arr, k, col) => `<div style="display:flex;flex-direction:column;gap:6px;"><div class="muted" style="font-weight:600;font-size:12px;">${t}</div>` +
+    arr.map(r => `<div class="stat-box row"><span>${r.date} (${DOW_TH[r.dow]})</span><span class="mono num" style="font-weight:700;color:${col}">${fmt(r[k],1)} kWh</span></div>`).join('') + `</div>`;
+  document.getElementById('extremes-box').innerHTML =
+    mk('ใช้ไฟสูงสุด', [...rows].sort((a,b) => b.cons - a.cons).slice(0,5), 'cons', 'var(--c2)') +
+    mk('ซื้อ Grid สูงสุด', [...rows].sort((a,b) => b.grid - a.grid).slice(0,5), 'grid', 'var(--error)');
+}
+
+let battMeta = {};
+function drawBatteryChart() {
+  const rows = getFilteredDays();
+  const { ctx, W, H } = setupCanvas(document.getElementById('batt-canvas'), 280);
+  const pad = { top: 20, right: 16, bottom: 32, left: 38 }, cw = W - pad.left - pad.right, ch = H - pad.top - pad.bottom;
+  const maxY = 24;
+  ctx.clearRect(0, 0, W, H); ctx.font = '12px system-ui, sans-serif';
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxY / 4) * i, y = pad.top + ch - (v / maxY) * ch;
+    ctx.strokeStyle = cssVar('--border'); ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+    ctx.fillStyle = cssVar('--muted'); ctx.textAlign = 'right'; ctx.fillText(v.toFixed(0), pad.left - 6, y + 4);
+  }
+  const refY = pad.top + ch - (13 / maxY) * ch;
+  ctx.strokeStyle = cssVar('--warning'); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(pad.left, refY); ctx.lineTo(W - pad.right, refY); ctx.stroke(); ctx.setLineDash([]);
+  const n = rows.length || 1, stepX = cw / n, bw = Math.max(1.5, stepX * 0.36);
+  battMeta = { rows, pad, stepX };
+  rows.forEach((r, i) => {
+    const cx = pad.left + i * stepX + stepX / 2;
+    const h1 = (r.chg / maxY) * ch, h2 = (r.dis / maxY) * ch;
+    ctx.fillStyle = cssVar('--success'); ctx.fillRect(cx - bw - 0.5, pad.top + ch - h1, bw, h1);
+    ctx.fillStyle = cssVar('--c4'); ctx.fillRect(cx + 0.5, pad.top + ch - h2, bw, h2);
+  });
+  const every = Math.max(1, Math.ceil(n / 8)); ctx.fillStyle = cssVar('--muted'); ctx.textAlign = 'center';
+  rows.forEach((r, i) => { if (i % every === 0 || i === n - 1) ctx.fillText(r.date.slice(5), pad.left + i * stepX + stepX / 2, H - 10); });
+}
+
+function renderDailyTable() {
+  let rows = getFilteredDays().filter(r => !state.search || r.date.includes(state.search));
+  rows = [...rows].sort((a, b) => (a[state.sortKey] < b[state.sortKey] ? -1 : a[state.sortKey] > b[state.sortKey] ? 1 : 0) * state.sortDir);
+  document.getElementById('table-count').textContent = `แสดง ${rows.length} วัน`;
+  document.getElementById('daily-tbody').innerHTML = rows.map(r => `
+    <tr>
+      <td class="mono">${r.date}${r.partial ? ' *' : ''}</td>
+      <td style="text-align:center" class="muted">${DOW_TH[r.dow]}</td>
+      <td style="color:var(--c1)">${fmt(r.gen,1)}</td>
+      <td style="color:var(--c2)">${fmt(r.cons,1)}</td>
+      <td style="color:var(--error)">${fmt(r.grid,1)}</td>
+      <td>${fmt(r.chg,1)}</td><td>${fmt(r.dis,1)}</td><td>${fmt(r.fph,2)}</td>
+      <td style="color:var(--success);font-weight:700">${fmt(r.selfSuff,1)}%</td>
+      <td style="font-weight:600">${fmtInt(r.solarSup * state.tariff)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderAll() {
+  renderKPIs(); renderMonthlyTable();
+  if (state.tab === 'monthly') { drawMonthlyChart(); drawDonut(); }
+  else if (state.tab === 'daily') { drawDailyChart(); drawDowChart(); renderExtremes(); }
+  else if (state.tab === 'battery') { drawBatteryChart(); }
+  else if (state.tab === 'table') { renderDailyTable(); }
+}
+
+function attachHover(id, tipId, fn) {
+  const c = document.getElementById(id), tip = document.getElementById(tipId);
+  const showAt = clientX => {
+    const r = c.getBoundingClientRect(), x = clientX - r.left, html = fn(x);
+    if (!html) { tip.classList.add('hidden'); return; }
+    tip.innerHTML = html; tip.classList.remove('hidden');
+    tip.style.left = Math.min(r.width - tip.offsetWidth - 8, Math.max(8, x + 12)) + 'px';
+    tip.style.top = '10px';
+  };
+  c.addEventListener('mousemove', e => showAt(e.clientX));
+  c.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+  c.addEventListener('touchstart', e => { if (e.touches[0]) showAt(e.touches[0].clientX); }, { passive: true });
+  c.addEventListener('touchmove', e => { if (e.touches[0]) showAt(e.touches[0].clientX); }, { passive: true });
+}
+
+attachHover('monthly-canvas', 'monthly-tip', x => {
+  const h = monthlyHitboxes.find(b => x >= b.x0 && x <= b.x1); if (!h) return null; const m = h.stat;
+  return `<b>${m.label} (${m.days} วัน)</b><br>PV: <b>${fmt(m.avgGen,1)}/วัน</b> (${fmt(m.gen,1)})<br>Load: <b>${fmt(m.avgCons,1)}/วัน</b> (${fmt(m.cons,1)})<br>Grid: <b>${fmt(m.avgGrid,1)}/วัน</b> (${fmt(m.grid,1)})<br><span style="color:var(--success)">พึ่งพาตนเอง ${fmt(m.ss,1)}% · ประหยัด ~${fmtInt(m.sup*state.tariff)} ฿</span>`;
+});
+attachHover('daily-canvas', 'daily-tip', x => {
+  if (!dailyMeta.pad) return null; const r = dailyMeta.rows[Math.floor((x - dailyMeta.pad.left) / dailyMeta.stepX)]; if (!r) return null;
+  return `<b>${r.date} (${DOW_TH[r.dow]})</b>${r.partial?' · วันนี้':''}<br>PV: <b style="color:var(--c1)">${fmt(r.gen,1)} kWh</b><br>Load: <b style="color:var(--c2)">${fmt(r.cons,1)} kWh</b><br>Grid: <b style="color:var(--error)">${fmt(r.grid,1)} kWh</b><br>แบต: ชาร์จ ${fmt(r.chg,1)} · คาย ${fmt(r.dis,1)} kWh<br><span style="color:var(--success)">พึ่งพาตนเอง ${fmt(r.selfSuff,1)}% · ประหยัด ~${fmtInt(r.solarSup*state.tariff)} ฿</span>`;
+});
+attachHover('batt-canvas', 'batt-tip', x => {
+  if (!battMeta.pad) return null; const r = battMeta.rows[Math.floor((x - battMeta.pad.left) / battMeta.stepX)]; if (!r) return null;
+  return `<b>${r.date} (${DOW_TH[r.dow]})</b><br>ชาร์จเข้า: <b style="color:var(--success)">${fmt(r.chg,1)} kWh</b><br>คายประจุ: <b style="color:var(--c4)">${fmt(r.dis,1)} kWh</b><br>Grid: ${fmt(r.grid,1)} kWh`;
+});
+
+document.querySelectorAll('#tab-bar .btn').forEach(b => b.addEventListener('click', () => {
+  state.tab = b.dataset.tab;
+  document.querySelectorAll('#tab-bar .btn').forEach(x => x.dataset.active = String(x === b));
+  ['monthly','daily','battery','table'].forEach(t => document.getElementById('panel-' + t).classList.toggle('hidden', t !== state.tab));
+  renderAll();
+}));
+document.getElementById('tariff-slider').addEventListener('input', e => {
+  state.tariff = parseFloat(e.target.value);
+  document.getElementById('tariff-readout').textContent = state.tariff.toFixed(2) + ' ฿/หน่วย';
+  renderAll();
+});
+document.querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => {
+  state.series[p.dataset.series] = !state.series[p.dataset.series];
+  p.dataset.on = String(state.series[p.dataset.series]);
+  drawDailyChart();
+}));
+document.getElementById('table-search').addEventListener('input', e => { state.search = e.target.value.trim(); renderDailyTable(); });
+document.querySelectorAll('#panel-table th[data-sort]').forEach(th => th.addEventListener('click', () => {
+  const k = th.dataset.sort; if (state.sortKey === k) state.sortDir *= -1; else { state.sortKey = k; state.sortDir = -1; } renderDailyTable();
+}));
+document.getElementById('export-csv').addEventListener('click', () => {
+  const rows = getFilteredDays();
+  const lines = ['date,day,generation_kWh,consumption_kWh,gridPurchase_kWh,batteryCharge_kWh,batteryDischarge_kWh,fullPowerHours,selfSufficiency_pct,estSaving_THB']
+    .concat(rows.map(r => [r.date, DOW_TH[r.dow], r.gen, r.cons, r.grid, r.chg, r.dis, r.fph, r.selfSuff, (r.solarSup*state.tariff).toFixed(0)].join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `deye_${PAYLOAD.meta?.stationId || 'station'}_${state.range}.csv`;
+  a.click();
+});
+
+window.addEventListener('resize', renderAll);
+initStaticHeader();
+renderAll();
+</script>
+</body>
+</html>
