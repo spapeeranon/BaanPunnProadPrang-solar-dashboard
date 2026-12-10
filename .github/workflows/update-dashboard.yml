@@ -1,6 +1,9 @@
 name: Update Deye Solar Dashboard
 
 on:
+  push:
+    branches:
+      - main
   schedule:
     # 01:00 UTC = 08:00 AM Asia/Bangkok (UTC+7) every day
     - cron: "0 1 * * *"
